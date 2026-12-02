@@ -1,0 +1,48 @@
+CallKind architecture and implementation status
+==============================================
+
+CURRENT PROTOTYPE (IMPLEMENTED)
+
+Reviewer opens the static page
+             |
+             v
+Start demo call button
+             |
+             v
+JavaScript timer reads a fixed list of fictional conversation turns
+             |                                 |
+             v                                 v
+DOM transcript + call status          Browser Web Speech API
+                                     (speechSynthesis, agent turns)
+             |
+             v
+Reset / replay
+
+Hosting: a static web page. There is no application server or database.
+Input: button clicks only. No microphone, phone call, or live caller input.
+Storage: no persistence or caller-data collection.
+AI: no LLM is connected; all conversation text is scripted.
+Twilio: no Twilio product is integrated in this version.
+Human handoff: described in the scenario, not an actual transfer.
+
+PROPOSED LIVE ARCHITECTURE (NOT IMPLEMENTED)
+
+Caller -> Twilio Programmable Voice number -> Voice webhook/TwiML
+                                                  |
+                                                  v
+                                      Twilio ConversationRelay
+                                                  |
+                                                  v
+                                      WebSocket application backend
+                                         |                 |
+                                         v                 v
+                                  LLM + business FAQs  Callback workflow
+                                                           |
+                                                           v
+                                                   Human follow-up
+
+Before live use: implement and test the backend, Twilio call flow, caller
+consent, interruption behavior, verified transfer destinations, error handling,
+and secure retention of callback requests. Publish a working test number and
+demonstrate a real end-to-end call. The prototype does not yet meet the
+hackathon's live Twilio voice integration requirement.

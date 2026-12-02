@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CallKind — voice receptionist prototype</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d1220; --panel:#151d30; --line:#28334b; --muted:#a7b2c8; --mint:#83f0cb; --blue:#91b8ff; --ink:#f5f7fc; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% -20%,#263458 0,transparent 55%),var(--bg); color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+    .shell { max-width:1120px; margin:auto; padding:28px 24px 48px }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:35px }
+    .brand { display:flex; gap:12px; align-items:center; font-weight:750; letter-spacing:.02em }
+    .logo { width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8df2d0,#76a7ff);color:#102033;font-weight:900;font-size:19px }
+    .pill { border:1px solid #375047; color:var(--mint); padding:6px 11px; border-radius:999px; font-size:12px; letter-spacing:.04em }
+    .hero { margin:0 auto 28px; max-width:780px; text-align:center }
+    .eyebrow { color:var(--mint); font-size:12px; font-weight:750; letter-spacing:.16em; text-transform:uppercase }
+    h1 { font-size:clamp(36px,6vw,62px); line-height:1.05; letter-spacing:-.045em; margin:12px 0 16px }
+    .hero p { color:var(--muted); font-size:17px; margin:0 auto; max-width:660px }
+    .grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr); gap:18px; align-items:start }
+    .card { background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 18px 48px #03061066 }
+    .card-head { padding:20px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center }
+    h2 { font-size:16px; margin:0; letter-spacing:-.01em }
+    .status { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:12px }
+    .dot { width:8px;height:8px;border-radius:50%;background:#77839a }
+    .dot.active { background:var(--mint); box-shadow:0 0 12px #83f0cb99 }
+    .call { padding:22px; min-height:430px }
+    .empty { display:grid; place-items:center; min-height:380px; text-align:center; color:var(--muted) }
+    .wave { display:flex; justify-content:center; align-items:center; gap:4px; height:44px; margin-bottom:14px }
+    .wave i { display:block; width:4px; height:10px; background:#667594; border-radius:5px }
+    .wave.on i { background:var(--mint); animation:pulse .7s ease-in-out infinite alternate }
+    .wave.on i:nth-child(2n) { animation-delay:.15s }.wave.on i:nth-child(3n) { animation-delay:.3s }
+    @keyframes pulse { to { height:35px } }
+    .turn { display:flex; gap:12px; margin:0 0 17px; opacity:0; transform:translateY(8px); transition:.3s ease }
+    .turn.show { opacity:1; transform:none }
+    .avatar { flex:0 0 34px; width:34px;height:34px;border-radius:11px; display:grid;place-items:center;font-weight:800;font-size:12px }
+    .agent .avatar { background:#183b35;color:var(--mint) }.caller .avatar { background:#223453;color:var(--blue) }
+    .turn-body { flex:1; min-width:0 }
+    .name { font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:750;color:var(--muted);margin:1px 0 4px }
+    .bubble { color:#e7ecf7; background:#1a2439; border:1px solid #293650; border-radius:4px 14px 14px 14px; padding:10px 13px; max-width:650px }
+    .caller .bubble { background:#182944; border-color:#2a4264 }
+    .small { color:var(--muted);font-size:12px }
+    .actions { display:flex; gap:10px; padding:16px 20px; border-top:1px solid var(--line); align-items:center; flex-wrap:wrap }
+    button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:11px 16px; font-weight:750 }
+    .primary { background:var(--mint);color:#10251f;box-shadow:0 7px 22px #83f0cb22 }.primary:hover { filter:brightness(1.08) }
+    .secondary { background:#202b43;color:#e8eefb;border:1px solid #34425e }.secondary:disabled { opacity:.45; cursor:not-allowed }
+    .action-note { margin-left:auto;color:var(--muted);font-size:12px }
+    aside { padding:20px }
+    .step { display:flex; gap:13px; padding:12px 0; border-bottom:1px solid #263149 }
+    .step:last-child { border-bottom:0 }
+    .num { width:27px;height:27px;flex:0 0 27px;border:1px solid #3b4964;border-radius:9px;display:grid;place-items:center;color:var(--blue);font-size:12px;font-weight:750 }
+    .step b { display:block;font-size:13px;margin-bottom:2px }.step span { color:var(--muted);font-size:12px }
+    .notice { margin-top:16px;border:1px solid #3e3940;background:#231f2a;color:#d2c9d4;border-radius:13px;padding:13px 14px;font-size:12px }
+    footer { text-align:center;color:#8d98ae;font-size:12px;margin-top:22px }
+    @media(max-width:760px) { .grid { grid-template-columns:1fr } header { margin-bottom:28px } .shell { padding:20px 14px 36px } .call { min-height:340px } .empty { min-height:300px } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="brand"><div class="logo">C</div><span>CallKind</span></div><div class="pill">INTERACTIVE PROTOTYPE</div></header>
+    <section class="hero"><div class="eyebrow">After-hours voice, with a human handoff</div><h1>Every caller gets<br> a thoughtful next step.</h1><p>CallKind demonstrates a calm voice receptionist for local service businesses: answer the simple questions, capture a callback request, and route urgent issues to a person.</p></section>
+    <main class="grid">
+      <section class="card" aria-label="Call simulation">
+        <div class="card-head"><h2>Live call walkthrough</h2><div class="status"><span class="dot" id="dot"></span><span id="callState">Ready to start</span></div></div>
+        <div class="call" id="transcript" aria-live="polite">
+          <div class="empty" id="empty"><div><div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Try a sample after-hours call</b><div class="small">Watch the agent confirm intent, collect only a callback detail, and explain the human handoff.</div></div></div>
+        </div>
+        <div class="actions"><button class="primary" id="start">▶ Start demo call</button><button class="secondary" id="reset" disabled>Reset</button><span class="action-note">No phone call is placed.</span></div>
+      </section>
+      <aside class="card">
+        <div class="card-head"><h2>CallKind safeguards</h2></div>
+        <div class="step"><div class="num">01</div><div><b>Understand the request</b><span>Use a short, natural exchange to identify what the caller needs.</span></div></div>
+        <div class="step"><div class="num">02</div><div><b>Keep details minimal</b><span>Capture a callback name and number only in this demo scenario.</span></div></div>
+        <div class="step"><div class="num">03</div><div><b>Hand off urgent cases</b><span>Escalate safety concerns or uncertainty to a human instead of guessing.</span></div></div>
+        <div class="step"><div class="num">04</div><div><b>Close the loop</b><span>Read back the request and state when the team will follow up.</span></div></div>
+        <div class="notice"><b>Prototype note</b><br>This is a browser-based scripted simulation. It does not place calls, connect to a Twilio number, or store caller data. A Twilio Voice / ConversationRelay connection is a next integration step.</div>
+      </aside>
+    </main>
+    <footer>CallKind · Voice receptionist concept for local service teams</footer>
+  </div>
+  <script>
+    const turns = [
+      ['caller','Caller','Hi, I need to book a furnace service visit. Your office is closed.'],
+      ['agent','CallKind','I can take a callback request for the team. Is the furnace completely off, or is this an urgent safety issue?'],
+      ['caller','Caller','It is running, but it is making a rattling noise. No smoke or gas smell.'],
+      ['agent','CallKind','Thanks for clarifying. I can pass along a routine service request. What name should the team use when they call you back?'],
+      ['caller','Caller','Jordan Lee.'],
+      ['agent','CallKind','Thank you, Jordan. Please leave your callback number after the tone. I will repeat it back, and the team will follow up during business hours.'],
+      ['caller','Caller','555-0142.'],
+      ['agent','CallKind','I heard 555-0142. Your routine furnace service request is noted in this demo. If the situation becomes unsafe, hang up and call emergency services. Goodbye.']
+    ];
+    const transcript=document.getElementById('transcript'), empty=document.getElementById('empty');
+    const start=document.getElementById('start'), reset=document.getElementById('reset'), state=document.getElementById('callState'), dot=document.getElementById('dot'), wave=document.getElementById('wave');
+    let timer=null, index=0;
+    function speak(text) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=1; u.pitch=1; speechSynthesis.speak(u); }
+    function nextTurn() {
+      if (index>=turns.length) { state.textContent='Demo complete'; dot.classList.remove('active'); wave.classList.remove('on'); start.disabled=false; start.textContent='▶ Replay demo'; reset.disabled=false; return; }
+      const [kind,name,text]=turns[index++];
+      const el=document.createElement('div'); el.className=`turn ${kind}`;
+      el.innerHTML=`<div class="avatar">${kind==='agent'?'C':'JL'}</div><div class="turn-body"><div class="name">${name}</div><div class="bubble"></div></div>`;
+      el.querySelector('.bubble').textContent=text; transcript.appendChild(el); requestAnimationFrame(()=>el.classList.add('show')); el.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if(kind==='agent') speak(text);
+      state.textContent=`Call in progress · ${Math.ceil(index/2)} of 4`; timer=setTimeout(nextTurn,kind==='agent'?3100:1900);
+    }
+    start.addEventListener('click',()=>{ if(timer) clearTimeout(timer); if(index>=turns.length){index=0;transcript.querySelectorAll('.turn').forEach(x=>x.remove());} empty.style.display='none'; start.disabled=true; reset.disabled=false; dot.classList.add('active');wave.classList.add('on');state.textContent='Connecting demo caller…'; timer=setTimeout(nextTurn,800); });
+    reset.addEventListener('click',()=>{if(timer)clearTimeout(timer);if('speechSynthesis'in window)speechSynthesis.cancel();index=0;transcript.querySelectorAll('.turn').forEach(x=>x.remove());empty.style.display='grid';dot.classList.remove('active');wave.classList.remove('on');state.textContent='Ready to start';start.disabled=false;start.textContent='▶ Start demo call';reset.disabled=true;});
+  </script>
+</body>
+</html>
